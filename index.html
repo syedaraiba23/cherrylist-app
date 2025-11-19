@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CherryList — Your Daily To-Do Organizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Neue', 'Segoe UI', cursive, sans-serif;
+            background: linear-gradient(135deg, #ffd1dc 0%, #e6e6fa 50%, #b5ead7 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.4) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.3) 0%, transparent 40%),
+                radial-gradient(circle at 40% 80%, rgba(255, 182, 193, 0.2) 0%, transparent 40%);
+            pointer-events: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 253, 250, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow:
+                0 15px 35px rgba(0, 0, 0, 0.1),
+                0 5px 15px rgba(0, 0, 0, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            position: relative;
+        }
+
+        .container::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: linear-gradient(135deg, #ffb6c1, #dda0dd, #add8e6);
+            border-radius: 30px;
+            z-index: -1;
+            opacity: 0.3;
+            filter: blur(15px);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 18px 22px;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #ffd1dc 0%, #ffb6c1 100%);
+            box-shadow:
+                0 8px 20px rgba(255, 182, 193, 0.4),
+                0 4px 8px rgba(255, 182, 193, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            font-size: 16px;
+            color: #8b5a7c;
+            transition: all 0.3s ease;
+            outline: none;
+            margin-bottom: 20px;
+            font-family: 'Comic Neue', cursive;
+        }
+
+        input[type="text"]::placeholder {
+            color: rgba(139, 90, 124, 0.7);
+            font-weight: 500;
+        }
+
+        input[type="text"]:focus {
+            transform: scale(1.02);
+            box-shadow:
+                0 12px 25px rgba(255, 182, 193, 0.5),
+                0 6px 10px rgba(255, 182, 193, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.7);
+            background: linear-gradient(135deg, #ffb6c1 0%, #ffd1dc 100%);
+        }
+
+        .buttons-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            justify-content: center;
+        }
+
+        button {
+            flex: 1;
+            padding: 16px 20px;
+            border: none;
+            border-radius: 18px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            outline: none;
+            position: relative;
+            overflow: hidden;
+            font-family: 'Comic Neue', cursive;
+            letter-spacing: 0.5px;
+        }
+
+        #btn1 {
+            background: linear-gradient(135deg, #add8e6 0%, #87ceeb 100%);
+            box-shadow: 0 8px 20px rgba(173, 216, 230, 0.5);
+            color: #5a7d8b;
+        }
+
+        #btn2 {
+            background: linear-gradient(135deg, #dda0dd 0%, #ee82ee 100%);
+            box-shadow: 0 8px 20px rgba(221, 160, 221, 0.5);
+            color: #7d5a7d;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.6s ease;
+        }
+
+        button:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:active {
+            transform: translateY(2px) scale(0.98);
+        }
+
+        h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff6b93 0%, #ff8e53 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: relative;
+            display: block;
+            width: 100%;
+        }
+
+        h3::before,
+        h3::after {
+            content: '✦';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #ff9eb5;
+            font-size: 20px;
+        }
+
+        h3::before {
+            left: 20%;
+        }
+
+        h3::after {
+            right: 20%;
+        }
+
+        ul {
+            list-style: none;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+            display: block;
+        }
+
+        ul::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ul::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        ul::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #ffb6c1 0%, #dda0dd 100%);
+            border-radius: 10px;
+        }
+
+        li {
+            background: #fff;
+            margin: 15px 0;
+            padding: 18px 20px;
+            border-radius: 15px;
+            box-shadow:
+                0 6px 15px rgba(0, 0, 0, 0.1),
+                0 3px 6px rgba(0, 0, 0, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: #6b5b5b;
+            font-weight: 600;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            transform: rotate(-1deg);
+            word-break: break-word;
+            min-height: 60px;
+        }
+
+        li:nth-child(odd) {
+            background: linear-gradient(135deg, #ffd1dc 0%, #ffecf0 100%);
+            transform: rotate(1deg);
+        }
+
+        li:nth-child(3n) {
+            background: linear-gradient(135deg, #d1ffd7 0%, #f0fff4 100%);
+            transform: rotate(-2deg);
+        }
+
+        li:nth-child(4n) {
+            background: linear-gradient(135deg, #d1e8ff 0%, #f0f8ff 100%);
+            transform: rotate(2deg);
+        }
+
+        li:nth-child(5n) {
+            background: linear-gradient(135deg, #fff8d1 0%, #fffef0 100%);
+            transform: rotate(0deg);
+        }
+
+        li::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(to right, #ff9eb5, #9ee7ff, #9effb9, #fff59e);
+            opacity: 0.7;
+        }
+
+        li::after {
+            content: '❤';
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            font-size: 12px;
+            color: #ff9eb5;
+            opacity: 0.6;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(-1deg);
+            }
+
+            50% {
+                transform: translateY(-8px) rotate(-1deg);
+            }
+        }
+
+        @keyframes bounceEven {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(1deg);
+            }
+
+            50% {
+                transform: translateY(-8px) rotate(1deg);
+            }
+        }
+
+        li:hover {
+            animation: bounce 0.5s ease;
+            z-index: 10;
+            box-shadow:
+                0 12px 25px rgba(0, 0, 0, 0.15),
+                0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        li:nth-child(odd):hover {
+            animation: bounceEven 0.5s ease;
+        }
+
+        @media (max-width: 520px) {
+            .container {
+                padding: 25px 15px;
+                margin: 10px;
+                border-radius: 20px;
+            }
+
+            input[type="text"] {
+                padding: 16px 18px;
+                margin-bottom: 18px;
+            }
+
+            .buttons-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            button {
+                padding: 14px 18px;
+            }
+
+            li {
+                padding: 15px 18px;
+                margin: 12px 0;
+                min-height: 55px;
+            }
+
+            h3 {
+                font-size: 24px;
+                margin-bottom: 18px;
+            }
+
+            h3::before {
+                left: 10%;
+            }
+
+            h3::after {
+                right: 10%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <input type="text" name="" id="tasks" placeholder="Enter a task">
+        <div class="buttons-container">
+            <button id="btn1">Add Task</button>
+            <button id="btn2">Clear Tasks</button>
+        </div>
+        <h3>Task List:</h3>
+        <ul id="tasklist"></ul>
+    </div>
+</body>
+<script>
+    let tasks = [];
+
+    document.getElementById("btn1").addEventListener('click', function () {
+        let task = document.getElementById("tasks").value.trim();
+
+        if (task !== "") {
+            tasks.push(task);
+            document.getElementById("tasks").value = "";
+            showTasks();
+        } else {
+            alert("Please enter a task.");
+        }
+    });
+
+    document.getElementById("btn2").addEventListener("click", function () {
+        tasks = []; // clear all tasks
+        showTasks();
+    });
+
+    function showTasks() {
+        let list = document.getElementById("tasklist");
+        list.innerHTML = "";
+
+        for (let i = 0; i < tasks.length; i++) {
+            let li = document.createElement("li");
+            li.textContent = tasks[i];
+            list.appendChild(li);
+        }
+    }
+
+</script>
+
+</html>
